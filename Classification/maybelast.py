@@ -1,10 +1,9 @@
 # this script may be the last version it matches the courses materials
-# it built based on the course materials provided from 
-# sections labs sheets and other session slides
 
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
+from pathlib import Path
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
@@ -62,12 +61,13 @@ def map_label(raw_label: str) -> str:
 
 def main() -> None:
     # 1. Import & clean dataset
+    data_dir = Path(__file__).resolve().parent
     train_df = (
-        pd.read_csv("KDDTrain+.txt", names=COLUMNS)
+        pd.read_csv(data_dir / "KDDTrain+.txt", names=COLUMNS)
         .drop(columns=["difficulty"])
         .drop_duplicates()
     )
-    test_df = pd.read_csv("KDDTest+.txt", names=COLUMNS).drop(columns=["difficulty"])
+    test_df = pd.read_csv(data_dir / "KDDTest+.txt", names=COLUMNS).drop(columns=["difficulty"])
 
     train_df["class"] = train_df["label"].apply(map_label)
     test_df["class"] = test_df["label"].apply(map_label)
