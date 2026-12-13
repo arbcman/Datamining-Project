@@ -13,11 +13,9 @@ from sklearn.metrics import (
     confusion_matrix,
     f1_score,
 )
-from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler
-from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
 COLUMNS = [
@@ -78,7 +76,7 @@ def main() -> None:
     class_counts.plot(kind="bar", title="Training Class Distribution (Imbalance Check)")
     plt.ylabel("Count")
     plt.tight_layout()
-    plt.savefig("class_distribution.png")
+    plt.savefig(data_dir / "class_distribution.png")
     plt.close()
 
     feature_cols = [c for c in train_df.columns if c not in ("label", "class")]
@@ -116,7 +114,7 @@ def main() -> None:
         ]
     )
 
-    # 4. Models from Lectures 6 & 7 (Decision Tree, KNN, SVM, Naive Bayes, Random Forest)
+    # 4. Models from Lectures 6 & 7 (Decision Tree, Random Forest, KNN)
     models = {
         "DecisionTree_Entropy": DecisionTreeClassifier(
             criterion="entropy", random_state=42
@@ -125,8 +123,6 @@ def main() -> None:
             n_estimators=150, criterion="entropy", random_state=42, n_jobs=-1
         ),
         "KNN_k5": KNeighborsClassifier(n_neighbors=5, metric="euclidean", n_jobs=-1),
-        "SVM_RBF": SVC(kernel="rbf", C=1.0, gamma="scale", random_state=42),
-        "GaussianNB": GaussianNB(),
     }
 
     for name, clf in models.items():
@@ -143,7 +139,7 @@ def main() -> None:
         weighted_f1 = f1_score(y_test, preds, average="weighted", zero_division=0)
 
         cm = confusion_matrix(y_test, preds)
-        cm_path = f"cm_{name}.png"
+        cm_path = data_dir / f"cm_{name}.png"
         plt.figure(figsize=(7, 5))
         sns.heatmap(
             cm,
